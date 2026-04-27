@@ -102,9 +102,9 @@ body::before{content:'';position:fixed;inset:0;background:
 .ll{font-size:0.64rem;color:var(--dim)}
 
 /* NODE CARDS */
-.nc{position:absolute;width:210px;background:var(--cb);border:1px solid var(--cbr);border-radius:9px;overflow:hidden;transition:border-color .2s,box-shadow .2s;cursor:default}
+.nc{position:absolute;width:210px;background:var(--cb);border:1px solid var(--cbr);border-radius:9px;overflow:hidden;transition:border-color .2s,box-shadow .2s;cursor:pointer}
 .nc:hover{border-color:rgba(0,229,255,0.5);box-shadow:0 0 18px rgba(0,229,255,0.1)}
-.nc.root{width:268px;border-color:rgba(0,229,255,0.35)}
+.nc.root{width:268px;border-color:rgba(0,229,255,0.35);cursor:default}
 .nc.hi{border-color:var(--c1)!important;box-shadow:0 0 24px rgba(0,229,255,0.2)!important}
 .ch{display:flex;align-items:center;gap:7px;padding:8px 11px;background:rgba(0,229,255,0.05);border-bottom:1px solid rgba(0,229,255,0.08)}
 .ch.rh{background:linear-gradient(135deg,rgba(0,229,255,0.12),rgba(180,79,255,0.07))}
@@ -149,6 +149,24 @@ body::before{content:'';position:fixed;inset:0;background:
 .md img{max-width:100%;border-radius:6px}
 .md hr{border:none;border-top:1px solid rgba(0,229,255,.07);margin:18px 0}
 .hidden{display:none!important}
+
+/* DRAWER FEATURE */
+#drawer{position:absolute;right:-420px;top:0;bottom:0;width:380px;background:rgba(6,6,15,0.75);backdrop-filter:blur(24px);border-left:1px solid rgba(0,229,255,0.2);transition:right .3s cubic-bezier(.4,0,.2,1);z-index:100;display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,0.6)}
+#drawer.open{right:0}
+.dr-head{display:flex;justify-content:space-between;align-items:center;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.08);background:linear-gradient(90deg, rgba(0,229,255,0.05), transparent)}
+#dr-title{font-size:1.1rem;color:var(--c1);font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;padding-right:10px}
+.dr-close{background:none;border:none;color:var(--dim);font-size:1.8rem;cursor:pointer;line-height:1;transition:color 0.2s}
+.dr-close:hover{color:var(--c3)}
+.dr-body{padding:24px;overflow-y:auto;flex:1}
+.dr-body::-webkit-scrollbar{width:3px}
+.dr-body::-webkit-scrollbar-thumb{background:rgba(180,79,255,0.3);border-radius:2px}
+.ai-box{background:rgba(180,79,255,0.05);border:1px solid rgba(180,79,255,0.25);border-radius:10px;padding:18px;margin-bottom:24px;position:relative;overflow:hidden}
+.ai-box::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+.ai-head{font-size:0.75rem;color:var(--c2);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.ai-content{font-size:0.88rem;color:var(--text);line-height:1.6;font-family:monospace;min-height:40px}
+.dr-sect{font-size:0.65rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.05)}
+.dr-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dotted rgba(255,255,255,0.05)}
+.dr-item:last-child{border-bottom:none}
 </style>
 </head>
 <body>
@@ -195,7 +213,6 @@ body::before{content:'';position:fixed;inset:0;background:
   </div>
 
   <div id="view">
-    <!-- empty -->
     <div class="overlay" id="ste">
       <div class="oi">📄</div>
       <div class="ot">Enter a GitHub repository</div>
@@ -205,15 +222,11 @@ body::before{content:'';position:fixed;inset:0;background:
         <div class="eg" onclick="go(this.textContent)">pallets/flask</div>
         <div class="eg" onclick="go(this.textContent)">django/django</div>
         <div class="eg" onclick="go(this.textContent)">anthropics/anthropic-sdk-python</div>
-        <div class="eg" onclick="go(this.textContent)">denoland/deno</div>
       </div>
     </div>
-    <!-- loading -->
     <div class="overlay hidden" id="stl"><div class="ring"></div><div class="os">Fetching from GitHub API…</div></div>
-    <!-- error -->
     <div class="overlay hidden" id="sterr"><div class="oi">⚠</div><div class="emsg" id="emsg"></div></div>
 
-    <!-- graph view -->
     <div id="gv" class="hidden">
       <div id="world">
         <svg id="lines"></svg>
@@ -230,14 +243,29 @@ body::before{content:'';position:fixed;inset:0;background:
       </div>
     </div>
 
-    <!-- rendered view -->
     <div id="rv"><div class="mdw md" id="rb"></div></div>
+    
+    <div id="drawer">
+      <div class="dr-head">
+        <h2 id="dr-title">Section Title</h2>
+        <button class="dr-close" id="dr-close">×</button>
+      </div>
+      <div class="dr-body">
+        <div class="ai-box">
+          <div class="ai-head"><span>✨</span> AI Inference Layer</div>
+          <div id="ai-content" class="ai-content">Click "Generate" to stream an architectural summary for this node.</div>
+          <button class="bgo" id="btn-ai" style="margin-top:16px; width:100%; padding:9px">Generate Summary</button>
+        </div>
+        <div class="dr-sect">Extracted Components</div>
+        <div id="dr-stats"></div>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
 const $=id=>document.getElementById(id);
-let raw='',rd=null,curV='graph',px=0,py=0,sc=1,drag=false,ds=null;
+let raw='',rd=null,curV='graph',px=0,py=0,sc=1,drag=false,ds=null,structData=null;
 const W=210,RW=268,BH=48,RH=27,GX=55,GY=50,PAD=70;
 
 // --- helpers ---
@@ -248,18 +276,6 @@ function parseSlug(v){
   if(m)return m[1].replace(/\.git$/,'');
   if(/^[\w.\-]+\/[\w.\-]+$/.test(v))return v;
   return null;
-}
-
-// --- state ---
-function showState(s){
-  ['ste','stl','sterr'].forEach(id=>$(id).classList.add('hidden'));
-  $('gv').classList.add('hidden');
-  $('rv').style.display='none';
-  if(s==='e')$('ste').classList.remove('hidden');
-  else if(s==='l')$('stl').classList.remove('hidden');
-  else if(s==='err')$('sterr').classList.remove('hidden');
-  else if(s==='g')$('gv').classList.remove('hidden');
-  else if(s==='r')$('rv').style.display='block';
 }
 
 // --- parse README structure ---
@@ -299,7 +315,6 @@ function parseREADME(tokens){
   }
   if(cur)flush(cur.items);
 
-  // Dedup + limit
   secs.forEach(s=>{
     const seen=new Set();
     s.items=s.items.filter(it=>{const k=it.type+it.text;if(seen.has(k))return false;seen.add(k);return true;}).slice(0,8);
@@ -323,7 +338,7 @@ function layout(secs){
   const gridW=cols*W+(cols-1)*GX;
   const rootX=PAD+(Math.max(0,gridW-RW))/2;
   const rootY=PAD;
-  const rh=cardH([{},{},{},{}]); // ~4 rows for root
+  const rh=cardH([{},{},{},{}]); 
   const sectY=PAD+rh+GY;
   secs.forEach((s,i)=>{
     const col=i%cols,row=Math.floor(i/cols);
@@ -350,7 +365,6 @@ function renderGraph(repo,struct){
   const ICONS={h3:'§',code:'<>',table:'⊞',img:'▣',link:'↗'};
   const TYPES={h3:'h3',code:'code',table:'table',img:'image',link:'url'};
 
-  // Root card
   let html=`<div class="nc root" style="left:${rootX}px;top:${rootY}px;width:${RW}px">
     <div class="ch rh">
       <img class="rav" src="${repo.owner.avatar_url}" alt="">
@@ -366,7 +380,6 @@ function renderGraph(repo,struct){
     </div>
   </div>`;
 
-  // Section cards
   secs.forEach((s,i)=>{
     const rows=s.items.map(it=>`<div class="cr t-${it.type}">
       <span class="ri">${ICONS[it.type]||'·'}</span>
@@ -385,15 +398,12 @@ function renderGraph(repo,struct){
 
   $('cards').innerHTML=html;
 
-  // SVG bezier lines
   let paths='';
   secs.forEach(s=>{
     const tx=s.x+W/2,ty=s.y,my=(rby+ty)/2;
     paths+=`<path d="M${rcx},${rby} C${rcx},${my} ${tx},${my} ${tx},${ty}" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="1.5" stroke-dasharray="5,4"/>`;
-    // endpoint dot
     paths+=`<circle cx="${tx}" cy="${ty}" r="3" fill="rgba(0,229,255,0.4)"/>`;
   });
-  // root bottom dot
   paths+=`<circle cx="${rcx}" cy="${rby}" r="3" fill="rgba(0,229,255,0.5)"/>`;
   $('lines').innerHTML=paths;
   $('leg').style.display='block';
@@ -414,25 +424,24 @@ function fitV(){
 }
 
 const gv=$('gv');
-gv.addEventListener('mousedown',e=>{if(e.button)return;drag=true;ds={x:e.clientX-px,y:e.clientY-py};gv.classList.add('pan');});
+gv.addEventListener('mousedown',e=>{if(e.button||e.target.closest('.nc'))return;drag=true;ds={x:e.clientX-px,y:e.clientY-py};gv.classList.add('pan');});
 document.addEventListener('mousemove',e=>{if(!drag)return;px=e.clientX-ds.x;py=e.clientY-ds.y;applyT();});
 document.addEventListener('mouseup',()=>{drag=false;gv.classList.remove('pan');});
 gv.addEventListener('wheel',e=>{
+  if(e.target.closest('#drawer')) return;
   e.preventDefault();
   const r=gv.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top;
   const nsc=Math.min(2.5,Math.max(0.15,sc+(e.deltaY>0?-0.07:0.07)));
   px=cx-(cx-px)*(nsc/sc);py=cy-(cy-py)*(nsc/sc);sc=nsc;applyT();
 },{passive:false});
 
-// Touch
 let t0=null;
-gv.addEventListener('touchstart',e=>{t0={x:e.touches[0].clientX-px,y:e.touches[0].clientY-py};},{passive:true});
+gv.addEventListener('touchstart',e=>{if(e.target.closest('.nc'))return;t0={x:e.touches[0].clientX-px,y:e.touches[0].clientY-py};},{passive:true});
 gv.addEventListener('touchmove',e=>{if(!t0)return;px=e.touches[0].clientX-t0.x;py=e.touches[0].clientY-t0.y;applyT();},{passive:true});
 
 $('breset').onclick=resetV;
 $('bfit').onclick=fitV;
 
-// --- view toggle ---
 document.querySelectorAll('.vb').forEach(b=>{
   b.onclick=()=>{
     document.querySelectorAll('.vb').forEach(x=>x.classList.remove('on'));
@@ -442,7 +451,6 @@ document.querySelectorAll('.vb').forEach(b=>{
   };
 });
 
-// --- focus card from TOC ---
 function focusCard(i){
   const cards=document.querySelectorAll('.nc:not(.root)');
   if(!cards[i])return;
@@ -453,6 +461,65 @@ function focusCard(i){
   document.querySelectorAll('.nc').forEach(x=>x.classList.remove('hi'));
   c.classList.add('hi');setTimeout(()=>c.classList.remove('hi'),2000);
 }
+
+// --- drawer logic ---
+let currentSecIdx = null;
+$('cards').addEventListener('click', e => {
+  const card = e.target.closest('.nc');
+  if(!card || card.classList.contains('root')) return;
+  
+  const idx = parseInt(card.dataset.i);
+  if(isNaN(idx) || !structData || !structData.secs[idx]) return;
+  
+  const sec = structData.secs[idx];
+  currentSecIdx = idx;
+  
+  $('dr-title').textContent = sec.title;
+  
+  const ICONS={h3:'§',code:'<>',table:'⊞',img:'▣',link:'↗'};
+  const TYPES={h3:'h3',code:'code',table:'table',img:'image',link:'url'};
+  
+  if (sec.items.length === 0) {
+     $('dr-stats').innerHTML = '<div class="dr-item" style="color:var(--dim)">No extractable components found.</div>';
+  } else {
+     $('dr-stats').innerHTML = sec.items.map(it => 
+       `<div class="dr-item">
+          <span style="color:var(--c1); font-size:1.1rem; width:20px; text-align:center">${ICONS[it.type]||'·'}</span> 
+          <span style="font-size:0.85rem; color:var(--text); flex:1">${it.text}</span>
+          <span style="font-size:0.6rem; color:var(--dim); background:rgba(255,255,255,0.05); padding:2px 6px; border-radius:4px">${TYPES[it.type]||it.type}</span>
+        </div>`
+     ).join('');
+  }
+  
+  $('ai-content').innerHTML = 'Click "Generate" to stream an architectural summary for this node.';
+  $('btn-ai').style.display = 'block';
+  $('drawer').classList.add('open');
+});
+
+$('dr-close').onclick = () => $('drawer').classList.remove('open');
+
+// Simulated AI Generation
+$('btn-ai').onclick = async () => {
+  $('btn-ai').style.display = 'none';
+  const content = $('ai-content');
+  const sec = structData.secs[currentSecIdx];
+  
+  content.innerHTML = '<span style="color:var(--c2); animation: pulse 1s infinite">Initializing fast inference...</span>';
+  await new Promise(r => setTimeout(r, 700)); 
+  
+  const compCount = sec.items.length;
+  const isCodeHeavy = sec.items.filter(i => i.type === 'code').length > 1;
+  
+  const mockLLMResponse = `Based on the extraction layer, the "${sec.title}" module primarily handles ${isCodeHeavy ? 'system configuration and execution logic' : 'structural project documentation'}. It contains ${compCount} key components. If we wire this to an embedding model, this node would serve as high-priority context for RAG queries regarding architecture.`;
+  
+  content.innerHTML = '';
+  let i = 0;
+  const typeWriter = setInterval(() => {
+    content.innerHTML += mockLLMResponse.charAt(i);
+    i++;
+    if(i >= mockLLMResponse.length) clearInterval(typeWriter);
+  }, 15); // Fast streaming effect
+};
 
 // --- sidebar ---
 function fillSidebar(repo,struct){
@@ -479,11 +546,24 @@ $('scopy').onclick=()=>{
   navigator.clipboard.writeText(raw).then(()=>{$('scopy').textContent='✓ Copied!';setTimeout(()=>$('scopy').textContent='⎘ Copy Markdown',1500);});
 };
 
+function showState(s){
+  ['ste','stl','sterr'].forEach(id=>$(id).classList.add('hidden'));
+  $('gv').classList.add('hidden');
+  $('rv').style.display='none';
+  if(s==='e')$('ste').classList.remove('hidden');
+  else if(s==='l')$('stl').classList.remove('hidden');
+  else if(s==='err')$('sterr').classList.remove('hidden');
+  else if(s==='g')$('gv').classList.remove('hidden');
+  else if(s==='r')$('rv').style.display='block';
+}
+
 // --- fetch ---
 async function visualize(val){
   const slug=parseSlug(val||'');
   if(!slug){$('emsg').textContent='Use "username/repo" or paste a GitHub URL.';showState('err');return;}
   showState('l');$('btn').disabled=true;
+  $('drawer').classList.remove('open');
+  
   try{
     const[rr,mr]=await Promise.all([
       fetch(`https://api.github.com/repos/${slug}`),
@@ -508,6 +588,7 @@ async function visualize(val){
       if(!struct.title)struct.title=repo.name;
     }else{raw='';}
 
+    structData = struct; // save globally for drawer
     fillSidebar(repo,struct);
     renderGraph(repo,struct);
     resetV();
